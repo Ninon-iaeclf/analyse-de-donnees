@@ -65,9 +65,9 @@
 <body>
 <main>
   <section class="hero">
-    <p class="surtitre">Étude comparative · M2 MOD · IAE Clermont Auvergne</p>
+    <p class="surtitre">Étude comparative · M1 Marketing-Vente · IAE Clermont Auvergne</p>
     <h1>Chef de projet marketing digital <em>ou</em> chef de produit marketing&nbsp;?</h1>
-    <p>Deux métiers qui se ressemblent sur le papier. Nous les avons comparés offre par offre, à partir des annonces publiées sur France Travail, pour voir ce qui les distingue vraiment : le contrat, le salaire, l'expérience demandée et les compétences.</p>
+    <p>Deux métiers qui se ressemblent sur le papier. Nous les avons comparés offre par offre, à partir des annonces publiées sur France Travail, pour voir ce qui les distingue vraiment : le contrat, le salaire, l'expérience demandée, les compétences, le lieu du poste et qui recrute.</p>
     <p class="meta" id="meta">Chargement des données…</p>
   </section>
 
@@ -81,6 +81,15 @@
 
   <h2>En résumé</h2>
   <div class="conclusion" id="conclusion"></div>
+
+  <h2>Où sont les postes, qui recrute</h2>
+  <div class="grille">
+    <div class="carte"><h3>Régions <small>— % des offres du métier</small></h3><div class="zone haute"><canvas id="g-regions"></canvas></div></div>
+    <div class="carte"><h3>Qui publie l'offre <small>— % des offres du métier</small></h3><div class="zone"><canvas id="g-employeurs"></canvas></div>
+      <p class="note">« Intermédiaire » : agence d'intérim ou cabinet de recrutement (code NAF 78, ou nom du cabinet). « Non communiqué » : offre anonyme, ou publiée par une plateforme qui ne dit pas qui recrute.</p></div>
+    <div class="carte"><h3>Taille de l'entreprise <small>— % des offres qui la précisent</small></h3><div class="zone"><canvas id="g-tailles"></canvas></div><p class="note" id="n-tailles"></p></div>
+    <div class="carte"><h3>Secteur d'activité <small>— % des offres qui le précisent</small></h3><div class="zone"><canvas id="g-secteurs"></canvas></div><p class="note" id="n-secteurs"></p></div>
+  </div>
 
   <h2>En graphiques</h2>
   <div class="grille">
@@ -104,7 +113,7 @@
   Les chiffres se mettent à jour chaque jour avec la collecte : les valeurs de p peuvent donc bouger un peu.</p>
 
   <footer>Données : API Offres d'emploi de France Travail, collectées chaque jour par une Action GitHub et analysées par un script Python (scipy).
-  Étude réalisée dans le cadre du M2 MOD, IAE Clermont Auvergne.</footer>
+  Étude réalisée dans le cadre du M1 Marketing-Vente, IAE Clermont Auvergne.</footer>
 </main>
 
 <script>
@@ -148,6 +157,7 @@ fetch("/metier/data/comparaison.json", { cache: "no-cache" }).then(r => r.json()
         <li><span>Expérience demandée (médiane)</span><b>${nb(T.exp_ans.valeurs[c].mediane)} an${T.exp_ans.valeurs[c].mediane > 1 ? "s" : ""}</b></li>
         <li><span>Acceptent un débutant</span><b>${nb(M[c].debutant)} %</b></li>
         <li><span>Postes en Île-de-France</span><b>${nb(M[c].idf)} %</b></li>
+        <li><span>Offres passant par un intermédiaire</span><b>${nb(T.intermediaire.valeurs[c].pct)} %</b></li>
         <li><span>Outils les plus cités</span><b style="font-size:.95rem;white-space:normal;text-align:right">${top(c)}</b></li>
       </ul>
     </div>`).join("");
@@ -182,6 +192,8 @@ fetch("/metier/data/comparaison.json", { cache: "no-cache" }).then(r => r.json()
     exp_ans: t => `on demande plus d'<b>expérience</b> au chef de produit (${nb(t.valeurs[B].moyenne, 1)} ans en moyenne contre ${nb(t.valeurs[A].moyenne, 1)})`,
     debutant: t => `le chef de projet <b>accepte plus souvent un débutant</b> (${nb(t.valeurs[A].pct)} % contre ${nb(t.valeurs[B].pct)} %)`,
     digital: t => `les <b>outils digitaux</b> (SEO, Google Ads, Analytics, emailing…) sont surtout demandés au chef de projet (${nb(t.valeurs[A].pct)} % des offres contre ${nb(t.valeurs[B].pct)} %)`,
+    idf: t => `les postes de chef de projet sont plus souvent en <b>Île-de-France</b> (${nb(t.valeurs[A].pct)} % contre ${nb(t.valeurs[B].pct)} %)`,
+    intermediaire: t => `les offres de chef de produit passent plus souvent par un <b>cabinet de recrutement ou une agence d'intérim</b> (${nb(t.valeurs[B].pct)} % contre ${nb(t.valeurs[A].pct)} %, parmi les offres dont on connaît l'émetteur)`,
     anglais: t => `l'<b>anglais</b> est surtout demandé au chef de produit (${nb(t.valeurs[B].pct)} % des offres contre ${nb(t.valeurs[A].pct)} %)`,
   };
   const oui = D.tests.filter(t => t.significatif && t.sens_attendu && phrase[t.cle]);
@@ -199,6 +211,8 @@ fetch("/metier/data/comparaison.json", { cache: "no-cache" }).then(r => r.json()
     if (ok("debutant")) a.push("plus ouvert aux débutants");
     if (ok("cdi")) b.push("plus souvent en CDI");
     if (ok("anglais")) b.push("plus international");
+    if (ok("idf")) a.push("plus concentré en Île-de-France");
+    if (ok("intermediaire")) b.push("plus souvent recruté via un cabinet");
     if (ok("salaire")) b.push("mieux payé");
     if (!a.length || !b.length) return "";
     const liste = x => x.length > 1 ? x.slice(0, -1).join(", ") + " et " + x[x.length - 1] : x[0];
@@ -227,6 +241,29 @@ fetch("/metier/data/comparaison.json", { cache: "no-cache" }).then(r => r.json()
     options: { maintainAspectRatio: false, scales: { y: { ticks: { callback: v => v + " %" } } },
       plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label} : ${c.parsed.y} %` } } } },
   });
+  /* ---- Où et qui ---- */
+  const pctDe = (obj, cles) => { const tot = cles.reduce((s, k) => s + (obj[k] || 0), 0) || 1; return cles.map(k => Math.round(1000 * (obj[k] || 0) / tot) / 10); };
+  const groupees = (id, labels, valeurs, horizontal) => new Chart(document.getElementById(id), {
+    type: "bar",
+    data: { labels, datasets: [A, B].map(c => ({ label: COURT[c], backgroundColor: COUL[c], borderRadius: 4, data: valeurs(c) })) },
+    options: { indexAxis: horizontal ? "y" : "x", maintainAspectRatio: false,
+      scales: { [horizontal ? "x" : "y"]: { ticks: { callback: v => v + " %" } } },
+      plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label} : ${nb(horizontal ? c.parsed.x : c.parsed.y, 1)} %` } } } },
+  });
+  const regs = [...new Set([...Object.keys(D.regions[A]), ...Object.keys(D.regions[B])])]
+    .sort((x, y) => ((D.regions[A][y] || 0) + (D.regions[B][y] || 0)) - ((D.regions[A][x] || 0) + (D.regions[B][x] || 0)));
+  groupees("g-regions", regs, c => pctDe(D.regions[c], regs), true);
+  const emp = [["direct", "Employeur direct"], ["intermediaire", "Intermédiaire"], ["inconnu", "Non communiqué"]];
+  groupees("g-employeurs", emp.map(x => x[1]), c => pctDe(D.employeurs[c], emp.map(x => x[0])));
+  const tl = ["Moins de 50 salariés", "50 à 249 salariés", "250 salariés et plus"];
+  groupees("g-tailles", tl, c => pctDe(D.tailles[c], tl));
+  document.getElementById("n-tailles").textContent = `Seules ${tl.reduce((s, k) => s + D.tailles[A][k], 0)} offres de chef de projet et ${tl.reduce((s, k) => s + D.tailles[B][k], 0)} de chef de produit précisent la taille : à lire comme une tendance, sans test.`;
+  const sects = [...new Set([...Object.keys(D.secteurs[A]), ...Object.keys(D.secteurs[B])])].filter(k => k !== "Non précisé")
+    .sort((x, y) => ((D.secteurs[A][y] || 0) + (D.secteurs[B][y] || 0)) - ((D.secteurs[A][x] || 0) + (D.secteurs[B][x] || 0)));
+  groupees("g-secteurs", sects, c => pctDe(D.secteurs[c], sects), true);
+  const nsA = M[A].n - (D.secteurs[A]["Non précisé"] || 0), nsB = M[B].n - (D.secteurs[B]["Non précisé"] || 0);
+  document.getElementById("n-secteurs").textContent = `D'après le code NAF de l'employeur, donné par ${nsA} offres de chef de projet et ${nsB} de chef de produit. Les offres publiées par un intermédiaire portent le secteur de l'intermédiaire, pas celui de l'entreprise qui recrute.`;
+
   const noms = Object.keys(D.outils[A]).filter(o => D.outils[A][o] + D.outils[B][o] >= 4)
     .sort((x, y) => (D.outils[B][y] + D.outils[A][y]) - (D.outils[B][x] + D.outils[A][x]));
   new Chart(document.getElementById("g-outils"), {
