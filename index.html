@@ -27,6 +27,10 @@
   a { color:var(--accent); text-decoration:none; }
   a:hover { text-decoration:underline; }
   .note { color:var(--gris); font-size:.9rem; }
+  .nav { display:flex; gap:4px; flex-wrap:wrap; margin:0 0 18px; }
+  .nav a { padding:6px 14px; border-radius:99px; font-size:.92rem; color:var(--gris); border:1px solid transparent; }
+  .nav a:hover { background:var(--carte); text-decoration:none; }
+  .nav a.ici { background:var(--carte); border-color:var(--trait); color:var(--encre); font-weight:600; }
   footer { margin-top:48px; color:var(--gris); font-size:.85rem; border-top:1px solid var(--trait); padding-top:16px; }
   @media (max-width:480px) { main { padding:20px 12px 48px; } }
   :root { --a:#0a5cff; --b:#e8590c; }
@@ -45,7 +49,13 @@
   .portrait li b { font-size:1.15rem; color:var(--encre); white-space:nowrap; }
   .tests { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(330px,100%), 1fr)); gap:14px; }
   .test { background:var(--carte); border:1px solid var(--trait); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:8px; }
-  .test h3 { margin:0; font-size:1.02rem; }
+  .test h3 { margin:0; font-size:1.02rem; display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+  .test { position:relative; cursor:help; outline:none; }
+  .info { font-size:.78rem; font-weight:500; color:var(--gris); white-space:nowrap; }
+  .pourquoi { display:none; position:absolute; left:12px; right:12px; top:44px; z-index:5; background:#1f2937; color:#fff;
+    padding:12px 14px; border-radius:10px; font-size:.86rem; line-height:1.5; box-shadow:0 8px 24px rgba(0,0,0,.18); }
+  .pourquoi b { color:#fff; }
+  .test:hover .pourquoi, .test:focus .pourquoi { display:block; }
   .test .q { color:var(--gris); font-size:.92rem; margin:0; }
   .badge { align-self:flex-start; font-size:.78rem; font-weight:600; padding:3px 10px; border-radius:99px; }
   .badge.oui { background:#e6f4ea; color:#137333; }
@@ -64,6 +74,10 @@
 </head>
 <body>
 <main>
+  <nav class="nav">
+    <a href="./" class="ici" aria-current="page">Projet ou produit ? L'étude</a>
+    <a href="https://ninon-iaeclf.github.io/metier/">Le marché des métiers du marketing</a>
+  </nav>
   <section class="hero">
     <p class="surtitre">Étude comparative · M1 Marketing-Vente · IAE Clermont Auvergne</p>
     <h1>Chef de projet marketing digital <em>ou</em> chef de produit marketing&nbsp;?</h1>
@@ -85,8 +99,6 @@
   <h2>Où sont les postes, qui recrute</h2>
   <div class="grille">
     <div class="carte"><h3>Régions <small>— % des offres du métier</small></h3><div class="zone haute"><canvas id="g-regions"></canvas></div></div>
-    <div class="carte"><h3>Qui publie l'offre <small>— % des offres du métier</small></h3><div class="zone"><canvas id="g-employeurs"></canvas></div>
-      <p class="note">« Intermédiaire » : agence d'intérim ou cabinet de recrutement (code NAF 78, ou nom du cabinet). « Non communiqué » : offre anonyme, ou publiée par une plateforme qui ne dit pas qui recrute.</p></div>
     <div class="carte"><h3>Taille de l'entreprise <small>— % des offres qui la précisent</small></h3><div class="zone"><canvas id="g-tailles"></canvas></div><p class="note" id="n-tailles"></p></div>
     <div class="carte"><h3>Secteur d'activité <small>— % des offres qui le précisent</small></h3><div class="zone"><canvas id="g-secteurs"></canvas></div><p class="note" id="n-secteurs"></p></div>
   </div>
@@ -102,7 +114,7 @@
   <div class="methode">
     <div class="carte"><h3>Les données</h3><p id="m-donnees"></p></div>
     <div class="carte"><h3>Qui est qui</h3><p>Un <span class="pastA">chef de projet marketing digital</span> est une offre dont l'intitulé contient « chef de projet » et un mot du marketing ou du digital (marketing, digital, web, SEO, acquisition, CRM, social…). Un <span class="pastB">chef de produit marketing</span> est une offre du code ROME M1703 dont l'intitulé parle de marketing ou de marque. Une offre n'est jamais comptée deux fois.</p></div>
-    <div class="carte"><h3>Les tests</h3><p>Les tests du cours d'analyse de données, choisis selon la nature des variables. Deux qualitatives (métier × CDI, débutant, outil cité) : <b>chi²</b> sur un tableau 2 × 2, calculé comme à la main, avec le <b>V de Cramer</b> pour la force du lien. Deux groupes × une quantitative (salaire, années d'expérience) : <b>test t de Welch</b>, après un <b>test de Levene</b> sur les étalements, avec le <b>d de Cohen</b>. Seuil de 5 %, tests bilatéraux, tailles d'effet lues avec les seuils de Cohen (1988), et la <b>puissance</b> pour un effet moyen.</p></div>
+    <div class="carte"><h3>Les tests</h3><p>Les tests du cours d'analyse de données, choisis selon la nature des variables. Deux qualitatives (métier × CDI, débutant, outil cité) : <b>chi²</b> sur un tableau 2 × 2, calculé comme à la main, avec le <b>V de Cramer</b> pour la force du lien. Deux groupes × une quantitative (salaire, années d'expérience) : <b>test t de Welch</b>, avec le <b>d de Cohen</b> pour la taille de l'écart. Seuil de 5 %, tests bilatéraux, tailles d'effet lues avec les seuils de Cohen (1988). Quand un test ne trouve pas de différence, on regarde aussi sa <b>puissance</b> : avait-on assez d'offres pour en voir une ?</p></div>
   </div>
 
   <h2>Les limites</h2>
@@ -136,14 +148,14 @@ fetch("/metier/data/comparaison.json", { cache: "no-cache" }).then(r => r.json()
   const nSig = D.tests.filter(t => t.significatif).length;
   document.getElementById("chiffres").innerHTML = [
     [ntot, `offres comparées (${M[A].n} chef de projet, ${M[B].n} chef de produit)`],
-    [`${nSig} sur ${D.tests.length}`, "différences confirmées par un test"],
-    [M[A].salaires.length + M[B].salaires.length, "salaires affichés, analysés"],
+    [`${nSig} sur ${D.tests.filter(t => t.p != null).length}`, "différences confirmées par un test"],
+    [T.salaire_cdi.valeurs[A].n + T.salaire_cdi.valeurs[B].n, "salaires de CDI comparés"],
     [Math.round((new Date(D.date) - new Date(D.depuis)) / 864e5) + " jours", "de collecte quotidienne"],
   ].map(([v, l]) => `<div class="chiffre"><b>${v}</b><span>${l}</span></div>`).join("");
 
   /* ---- Les deux portraits ---- */
   const top = c => Object.entries(D.outils[c]).sort((x, y) => y[1] - x[1]).slice(0, 3).map(x => x[0]).join(", ");
-  const sal = c => T.salaire.valeurs[c].mediane;
+  const sal = c => T.salaire_cdi.valeurs[c].mediane;
   const accroche = { CPMD: "Le pilote des actions digitales : campagnes, acquisition, contenus, outils web.",
                      M1703: "Le responsable d'une gamme : offre, prix, lancement, souvent à l'international." };
   document.getElementById("duel").innerHTML = [A, B].map(c => `
@@ -153,14 +165,31 @@ fetch("/metier/data/comparaison.json", { cache: "no-cache" }).then(r => r.json()
       <ul>
         <li><span>Offres analysées</span><b>${M[c].n}</b></li>
         <li><span>En CDI</span><b>${nb(M[c].cdi)} %</b></li>
-        <li><span>Salaire médian affiché</span><b>${eur(sal(c))}</b></li>
+        <li><span>En CDD</span><b>${nb(100 - M[c].cdi)} %</b></li>
+        <li><span>Salaire médian affiché (CDI)</span><b>${eur(sal(c))}</b></li>
         <li><span>Expérience demandée (médiane)</span><b>${nb(T.exp_ans.valeurs[c].mediane)} an${T.exp_ans.valeurs[c].mediane > 1 ? "s" : ""}</b></li>
         <li><span>Acceptent un débutant</span><b>${nb(M[c].debutant)} %</b></li>
         <li><span>Postes en Île-de-France</span><b>${nb(M[c].idf)} %</b></li>
-        <li><span>Offres passant par un intermédiaire</span><b>${nb(T.intermediaire.valeurs[c].pct)} %</b></li>
         <li><span>Outils les plus cités</span><b style="font-size:.95rem;white-space:normal;text-align:right">${top(c)}</b></li>
       </ul>
     </div>`).join("");
+
+  /* ---- Pourquoi ce test (affiché au survol) ---- */
+  const VARIABLE = {
+    cdi: "le contrat (CDI ou CDD)",
+    salaire_cdi: "le salaire annuel en euros",
+    exp_ans: "le nombre d'années d'expérience demandées",
+    debutant: "débutant accepté (oui ou non)",
+    digital: "au moins un outil digital cité (oui ou non)",
+    anglais: "anglais cité (oui ou non)",
+  };
+  const pourquoi = t => t.type === "part"
+    ? `<b>Pourquoi un chi² ?</b> On croise deux variables <b>qualitatives</b> : le métier (chef de projet ou chef de produit) et ${VARIABLE[t.cle] || "la réponse (oui ou non)"}. `
+      + `Le chi² d'indépendance vérifie si la répartition dépend du métier ou si l'écart peut venir du hasard. `
+      + `Le <b>V de Cramer</b> dit ensuite si cet écart est petit, moyen ou grand.`
+    : `<b>Pourquoi un test t de Welch ?</b> On compare la <b>moyenne</b> d'une variable <b>quantitative</b> (${VARIABLE[t.cle] || "un nombre"}) entre deux groupes indépendants. `
+      + `La version de Welch ne suppose pas que les salaires (ou les années) sont aussi dispersés dans les deux métiers. `
+      + `Le <b>d de Cohen</b> mesure la taille de l'écart.`;
 
   /* ---- Une carte par test ---- */
   document.getElementById("tests").innerHTML = D.tests.map(t => {
@@ -175,32 +204,40 @@ fetch("/metier/data/comparaison.json", { cache: "no-cache" }).then(r => r.json()
     const barres = lignes.map(([c, x, txt]) => `
       <div class="barre2"><span>${COURT[c]}</span><div class="fond"><div class="plein" style="width:${100 * (x || 0) / max}%;background:${COUL[c]}"></div></div><b style="text-align:right">${txt}</b></div>`).join("");
     const effectifs = t.type === "part" ? `${v[A].n} et ${v[B].n} offres` : `${v[A].n} et ${v[B].n} offres renseignées, moyennes`;
-    const effet = t.effet != null ? ` · ${t.effet_nom} = ${nb(t.effet, 2)}, effet ${t.effet_niveau}` : "";
-    const levene = t.levene_p != null ? `<br>Levene : ${fp(t.levene_p)} (${t.levene_p < 0.05 ? "étalements différents" : "rien ne prouve que les étalements diffèrent"} ; Welch reste juste dans les deux cas)` : "";
+    const TAILLE = { "négligeable": "négligeable", petit: "petite", moyen: "moyenne", grand: "grande" };
+    const lettre = t.type === "part" ? "V" : "d";
+    const effet = t.effet != null ? `<br>Taille de l'écart : <b>${TAILLE[t.effet_niveau] || t.effet_niveau}</b> (${lettre} = ${nb(t.effet, 2)})` : "";
+    const levene = ""; const _levene = t.levene_p != null ? `<br>Levene : ${fp(t.levene_p)} (${t.levene_p < 0.05 ? "étalements différents" : "rien ne prouve que les étalements diffèrent"} ; Welch reste juste dans les deux cas)` : "";
     const cond = t.condition === false ? `<br>⚠️ Moins de 5 effectifs théoriques dans une case : condition du chi² non remplie, résultat à prendre avec prudence.` : "";
-    const puiss = t.puissance != null ? `<br>Puissance pour un effet moyen : ${nb(100 * t.puissance)} %${t.puissance < 0.8 ? " (sous les 80 % visés : un « pas de différence » ne prouve pas l'absence d'écart)" : ""}` : "";
+    const puiss = t.puissance != null && !t.significatif ? `<br>⚠️ Attention : avec ${t.type === "part" ? v[A].n + v[B].n + " offres" : v[A].n + v[B].n + " valeurs"}, ce test n'avait que ${nb(100 * t.puissance)} % de chances de repérer un écart moyen. Un « pas de différence » ne prouve donc pas que les deux métiers sont pareils.` : ""; const _puiss = t.puissance != null ? `<br>Puissance pour un effet moyen : ${nb(100 * t.puissance)} %${t.puissance < 0.8 ? " (sous les 80 % visés : un « pas de différence » ne prouve pas l'absence d'écart)" : ""}` : "";
     const badge = t.p == null ? `<span class="badge non">Pas assez de données</span>`
       : t.significatif ? `<span class="badge oui">Différence significative</span>` : `<span class="badge non">Pas de différence significative</span>`;
-    return `<div class="test"><h3>${t.titre}</h3><p class="q">${t.question}</p>${badge}${barres}
-      <div class="stat">${t.test}${t.stat != null ? ` (${nb(t.stat, 2)})` : ""} : ${fp(t.p)}${effet}${levene}${cond}${puiss}<br>${effectifs} · ${t.mesure}</div></div>`;
+    const cdd = t.salaires_cdd ? `<br>En CDD, trop peu d'offres affichent un salaire (${t.salaires_cdd[A]} et ${t.salaires_cdd[B]}) pour faire un test : il faut au moins 5 valeurs par métier.` : "";
+    return `<div class="test" tabindex="0"><h3>${t.titre}<span class="info">ⓘ Pourquoi ce test ?</span></h3><div class="pourquoi">${pourquoi(t)}</div><p class="q">${t.question}</p>${badge}${barres}
+      <div class="stat">${t.test} : ${fp(t.p)} → ${t.p == null ? "pas de test" : t.significatif ? "différence significative" : "pas de différence significative"}${effet}${levene}${cond}${puiss}<br>${effectifs} · ${t.mesure}${cdd}</div></div>`;
   }).join("");
 
   /* ---- La conclusion, écrite à partir des tests ---- */
+  // Les phrases suivent le résultat : c'est le métier le plus haut qui est nommé.
+  const qui = t => (t.plus_haut === A ? "chef de projet" : "chef de produit");
+  const vs = (t, f) => { const h = t.plus_haut, l = h === A ? B : A; return [f(t.valeurs[h]), f(t.valeurs[l])]; };
+  const pc = v => nb(v.pct) + " %";
   const phrase = {
-    cdi: t => `le chef de produit est plus souvent recruté en <b>CDI</b> (${nb(t.valeurs[B].pct)} % contre ${nb(t.valeurs[A].pct)} %)`,
-    salaire: t => `les <b>salaires</b> affichés diffèrent (médiane ${eur(t.valeurs[B].mediane)} pour le chef de produit, ${eur(t.valeurs[A].mediane)} pour le chef de projet)`,
-    exp_ans: t => `on demande plus d'<b>expérience</b> au chef de produit (${nb(t.valeurs[B].moyenne, 1)} ans en moyenne contre ${nb(t.valeurs[A].moyenne, 1)})`,
-    debutant: t => `le chef de projet <b>accepte plus souvent un débutant</b> (${nb(t.valeurs[A].pct)} % contre ${nb(t.valeurs[B].pct)} %)`,
-    digital: t => `les <b>outils digitaux</b> (SEO, Google Ads, Analytics, emailing…) sont surtout demandés au chef de projet (${nb(t.valeurs[A].pct)} % des offres contre ${nb(t.valeurs[B].pct)} %)`,
-    idf: t => `les postes de chef de projet sont plus souvent en <b>Île-de-France</b> (${nb(t.valeurs[A].pct)} % contre ${nb(t.valeurs[B].pct)} %)`,
-    intermediaire: t => `les offres de chef de produit passent plus souvent par un <b>cabinet de recrutement ou une agence d'intérim</b> (${nb(t.valeurs[B].pct)} % contre ${nb(t.valeurs[A].pct)} %, parmi les offres dont on connaît l'émetteur)`,
-    anglais: t => `l'<b>anglais</b> est surtout demandé au chef de produit (${nb(t.valeurs[B].pct)} % des offres contre ${nb(t.valeurs[A].pct)} %)`,
+    cdi: t => { const [x, y] = vs(t, pc); return `le ${qui(t)} est plus souvent proposé en <b>CDI</b> (${x} contre ${y})`; },
+    salaire_cdi: t => { const [x, y] = vs(t, v => eur(v.mediane)); return `en CDI, le ${qui(t)} <b>paie mieux</b> (médiane ${x} contre ${y})`; },
+    salaire_cdd: t => { const [x, y] = vs(t, v => eur(v.mediane)); return `en CDD, le ${qui(t)} <b>paie mieux</b> (médiane ${x} contre ${y})`; },
+    exp_ans: t => { const [x, y] = vs(t, v => nb(v.moyenne, 1)); return `le ${qui(t)} demande plus d'<b>expérience</b> (${x} ans en moyenne contre ${y})`; },
+    debutant: t => { const [x, y] = vs(t, pc); return `le ${qui(t)} <b>accepte plus souvent les débutants</b> (${x} contre ${y})`; },
+    digital: t => { const [x, y] = vs(t, pc); return `le ${qui(t)} demande plus souvent la maîtrise des <b>outils digitaux</b> (${x} des offres contre ${y})`; },
+    anglais: t => { const [x, y] = vs(t, pc); return `le ${qui(t)} demande plus souvent la maîtrise de l'<b>anglais</b> (${x} des offres contre ${y})`; },
   };
-  const oui = D.tests.filter(t => t.significatif && t.sens_attendu && phrase[t.cle]);
+  const oui = D.tests.filter(t => t.significatif && phrase[t.cle]);
+  const peu = D.tests.filter(t => t.p == null);
   const non = D.tests.filter(t => !t.significatif && t.p != null);
   document.getElementById("conclusion").innerHTML =
     (oui.length ? `<b>Ce que les tests confirment :</b><ul>${oui.map(t => `<li>${phrase[t.cle](t)} ;</li>`).join("")}</ul>` : "")
-    + (non.length ? `<p style="margin:12px 0 0"><b>Ce qu'ils ne confirment pas :</b> ${non.map(t => t.titre.toLowerCase()).join(", ")}. L'écart observé y est trop faible, ou les offres trop peu nombreuses, pour l'attribuer à autre chose que le hasard.</p>` : "")
+    + (non.length ? `<p style="margin:12px 0 0"><b>Ce qu'ils ne confirment pas :</b> ${non.map(t => (t.titre[0].toLowerCase() + t.titre.slice(1))).join(", ")}. L'écart observé y est trop faible, ou les offres trop peu nombreuses, pour l'attribuer à autre chose que le hasard.</p>` : "")
+    + (peu.length ? `<p style="margin:12px 0 0"><b>Ce qu'on ne peut pas tester :</b> ${peu.map(t => (t.titre[0].toLowerCase() + t.titre.slice(1)) + ` (${t.valeurs[A].n} et ${t.valeurs[B].n} salaires affichés)`).join(", ")}. Il faut au moins 5 valeurs par métier pour un test t.</p>` : "")
     + resume1();
   function resume1() {
     // La phrase de synthèse ne reprend que ce que les tests confirment.
@@ -211,9 +248,7 @@ fetch("/metier/data/comparaison.json", { cache: "no-cache" }).then(r => r.json()
     if (ok("debutant")) a.push("plus ouvert aux débutants");
     if (ok("cdi")) b.push("plus souvent en CDI");
     if (ok("anglais")) b.push("plus international");
-    if (ok("idf")) a.push("plus concentré en Île-de-France");
-    if (ok("intermediaire")) b.push("plus souvent recruté via un cabinet");
-    if (ok("salaire")) b.push("mieux payé");
+    if (ok("salaire_cdi")) b.push("mieux payé en CDI");
     if (!a.length || !b.length) return "";
     const liste = x => x.length > 1 ? x.slice(0, -1).join(", ") + " et " + x[x.length - 1] : x[0];
     return `<p style="margin:12px 0 0">En une phrase : <b>le chef de projet marketing digital est ${a.join(", ")} ; le chef de produit marketing est un profil ${liste(b)}.</b></p>`;
@@ -253,8 +288,6 @@ fetch("/metier/data/comparaison.json", { cache: "no-cache" }).then(r => r.json()
   const regs = [...new Set([...Object.keys(D.regions[A]), ...Object.keys(D.regions[B])])]
     .sort((x, y) => ((D.regions[A][y] || 0) + (D.regions[B][y] || 0)) - ((D.regions[A][x] || 0) + (D.regions[B][x] || 0)));
   groupees("g-regions", regs, c => pctDe(D.regions[c], regs), true);
-  const emp = [["direct", "Employeur direct"], ["intermediaire", "Intermédiaire"], ["inconnu", "Non communiqué"]];
-  groupees("g-employeurs", emp.map(x => x[1]), c => pctDe(D.employeurs[c], emp.map(x => x[0])));
   const tl = ["Moins de 50 salariés", "50 à 249 salariés", "250 salariés et plus"];
   groupees("g-tailles", tl, c => pctDe(D.tailles[c], tl));
   document.getElementById("n-tailles").textContent = `Seules ${tl.reduce((s, k) => s + D.tailles[A][k], 0)} offres de chef de projet et ${tl.reduce((s, k) => s + D.tailles[B][k], 0)} de chef de produit précisent la taille : à lire comme une tendance, sans test.`;
