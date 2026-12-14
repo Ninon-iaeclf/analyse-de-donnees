@@ -93,7 +93,7 @@
   <div class="methode">
     <div class="carte"><h3>Les données</h3><p id="m-donnees"></p></div>
     <div class="carte"><h3>Qui est qui</h3><p>Un <span class="pastA">chef de projet marketing digital</span> est une offre dont l'intitulé contient « chef de projet » et un mot du marketing ou du digital (marketing, digital, web, SEO, acquisition, CRM, social…). Un <span class="pastB">chef de produit marketing</span> est une offre du code ROME M1703 dont l'intitulé parle de marketing ou de marque. Une offre n'est jamais comptée deux fois.</p></div>
-    <div class="carte"><h3>Les tests</h3><p>Pour une part (CDI, débutant, outil cité) : <b>khi-deux</b>, ou <b>test exact de Fisher</b> quand un effectif attendu est inférieur à 5. Pour un nombre (salaire, années d'expérience) : <b>test t de Welch</b>, vérifié par un <b>test de Mann-Whitney</b>. Tests bilatéraux, seuil de 5 %.</p></div>
+    <div class="carte"><h3>Les tests</h3><p>Les tests du cours d'analyse de données, choisis selon la nature des variables. Deux qualitatives (métier × CDI, débutant, outil cité) : <b>chi²</b> sur un tableau 2 × 2, calculé comme à la main, avec le <b>V de Cramer</b> pour la force du lien. Deux groupes × une quantitative (salaire, années d'expérience) : <b>test t de Welch</b>, après un <b>test de Levene</b> sur les étalements, avec le <b>d de Cohen</b>. Seuil de 5 %, tests bilatéraux, tailles d'effet lues avec les seuils de Cohen (1988), et la <b>puissance</b> pour un effet moyen.</p></div>
   </div>
 
   <h2>Les limites</h2>
@@ -165,11 +165,14 @@ fetch("/metier/data/comparaison.json", { cache: "no-cache" }).then(r => r.json()
     const barres = lignes.map(([c, x, txt]) => `
       <div class="barre2"><span>${COURT[c]}</span><div class="fond"><div class="plein" style="width:${100 * (x || 0) / max}%;background:${COUL[c]}"></div></div><b style="text-align:right">${txt}</b></div>`).join("");
     const effectifs = t.type === "part" ? `${v[A].n} et ${v[B].n} offres` : `${v[A].n} et ${v[B].n} offres renseignées, moyennes`;
-    const controle = t.p_controle != null ? ` · ${t.controle} : ${fp(t.p_controle)}${t.accord === false ? " (les deux tests ne sont pas d'accord : prudence)" : ""}` : "";
+    const effet = t.effet != null ? ` · ${t.effet_nom} = ${nb(t.effet, 2)}, effet ${t.effet_niveau}` : "";
+    const levene = t.levene_p != null ? `<br>Levene : ${fp(t.levene_p)} (${t.levene_p < 0.05 ? "étalements différents" : "rien ne prouve que les étalements diffèrent"} ; Welch reste juste dans les deux cas)` : "";
+    const cond = t.condition === false ? `<br>⚠️ Moins de 5 effectifs théoriques dans une case : condition du chi² non remplie, résultat à prendre avec prudence.` : "";
+    const puiss = t.puissance != null ? `<br>Puissance pour un effet moyen : ${nb(100 * t.puissance)} %${t.puissance < 0.8 ? " (sous les 80 % visés : un « pas de différence » ne prouve pas l'absence d'écart)" : ""}` : "";
     const badge = t.p == null ? `<span class="badge non">Pas assez de données</span>`
       : t.significatif ? `<span class="badge oui">Différence significative</span>` : `<span class="badge non">Pas de différence significative</span>`;
     return `<div class="test"><h3>${t.titre}</h3><p class="q">${t.question}</p>${badge}${barres}
-      <div class="stat">${t.test}${t.stat != null ? ` (${nb(t.stat, 2)})` : ""} : ${fp(t.p)}${controle}<br>${effectifs} · ${t.mesure}</div></div>`;
+      <div class="stat">${t.test}${t.stat != null ? ` (${nb(t.stat, 2)})` : ""} : ${fp(t.p)}${effet}${levene}${cond}${puiss}<br>${effectifs} · ${t.mesure}</div></div>`;
   }).join("");
 
   /* ---- La conclusion, écrite à partir des tests ---- */
