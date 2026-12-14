@@ -50,12 +50,13 @@
   .tests { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(330px,100%), 1fr)); gap:14px; }
   .test { background:var(--carte); border:1px solid var(--trait); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:8px; }
   .test h3 { margin:0; font-size:1.02rem; display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
-  .test { position:relative; cursor:help; outline:none; }
-  .info { font-size:.78rem; font-weight:500; color:var(--gris); white-space:nowrap; }
-  .pourquoi { display:none; position:absolute; left:12px; right:12px; top:44px; z-index:5; background:#1f2937; color:#fff;
+  .stat { position:relative; }
+  .nomtest { cursor:help; border-bottom:1px dashed var(--gris); outline:none; }
+  .nomtest:hover, .nomtest:focus { color:var(--encre); border-bottom-color:var(--encre); }
+  .pourquoi { display:none; position:absolute; left:0; right:0; bottom:calc(100% + 8px); z-index:5; background:#1f2937; color:#fff;
     padding:12px 14px; border-radius:10px; font-size:.86rem; line-height:1.5; box-shadow:0 8px 24px rgba(0,0,0,.18); }
   .pourquoi b { color:#fff; }
-  .test:hover .pourquoi, .test:focus .pourquoi { display:block; }
+  .nomtest:hover + .pourquoi, .nomtest:focus + .pourquoi { display:block; }
   .test .q { color:var(--gris); font-size:.92rem; margin:0; }
   .badge { align-self:flex-start; font-size:.78rem; font-weight:600; padding:3px 10px; border-radius:99px; }
   .badge.oui { background:#e6f4ea; color:#137333; }
@@ -188,7 +189,7 @@ fetch("/metier/data/comparaison.json", { cache: "no-cache" }).then(r => r.json()
       + `Le chi² d'indépendance vérifie si la répartition dépend du métier ou si l'écart peut venir du hasard. `
       + `Le <b>V de Cramer</b> dit ensuite si cet écart est petit, moyen ou grand.`
     : `<b>Pourquoi un test t de Welch ?</b> On compare la <b>moyenne</b> d'une variable <b>quantitative</b> (${VARIABLE[t.cle] || "un nombre"}) entre deux groupes indépendants. `
-      + `La version de Welch ne suppose pas que les salaires (ou les années) sont aussi dispersés dans les deux métiers. `
+      + `La version de Welch ne suppose pas que les valeurs sont aussi dispersées dans les deux métiers. `
       + `Le <b>d de Cohen</b> mesure la taille de l'écart.`;
 
   /* ---- Une carte par test ---- */
@@ -213,8 +214,8 @@ fetch("/metier/data/comparaison.json", { cache: "no-cache" }).then(r => r.json()
     const badge = t.p == null ? `<span class="badge non">Pas assez de données</span>`
       : t.significatif ? `<span class="badge oui">Différence significative</span>` : `<span class="badge non">Pas de différence significative</span>`;
     const cdd = t.salaires_cdd ? `<br>En CDD, trop peu d'offres affichent un salaire (${t.salaires_cdd[A]} et ${t.salaires_cdd[B]}) pour faire un test : il faut au moins 5 valeurs par métier.` : "";
-    return `<div class="test" tabindex="0"><h3>${t.titre}<span class="info">ⓘ Pourquoi ce test ?</span></h3><div class="pourquoi">${pourquoi(t)}</div><p class="q">${t.question}</p>${badge}${barres}
-      <div class="stat">${t.test} : ${fp(t.p)} → ${t.p == null ? "pas de test" : t.significatif ? "différence significative" : "pas de différence significative"}${effet}${levene}${cond}${puiss}<br>${effectifs} · ${t.mesure}${cdd}</div></div>`;
+    return `<div class="test"><h3>${t.titre}</h3><p class="q">${t.question}</p>${badge}${barres}
+      <div class="stat"><span class="nomtest" tabindex="0">${t.test} ⓘ</span><span class="pourquoi">${pourquoi(t)}</span> : ${fp(t.p)} → ${t.p == null ? "pas de test" : t.significatif ? "différence significative" : "pas de différence significative"}${effet}${levene}${cond}${puiss}<br>${effectifs} · ${t.mesure}${cdd}</div></div>`;
   }).join("");
 
   /* ---- La conclusion, écrite à partir des tests ---- */
